@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ocean Forecast Dashboard Survey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="survey.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Usability survey · System Usability Scale</span>
+    <h1>Red Sea and Arabian Gulf Ocean Forecast Dashboard</h1>
+    <p class="lede">Thank you for trying the dashboard. Please tell us how it felt to use. The survey has 10 short statements and one optional comment, and takes about 3 minutes.</p>
+  </header>
+
+  <main>
+    <section class="scope" aria-labelledby="scope-h">
+      <h2 id="scope-h">What you are rating</h2>
+      <p>Think about the dashboard as a whole, including any of these parts you used:</p>
+      <ul class="chips">
+        <li>Wind forecast maps</li>
+        <li>Red Sea and Arabian Gulf regions</li>
+        <li>3D ocean visualization</li>
+        <li>Waves and currents</li>
+        <li>FLEXPART simulation</li>
+      </ul>
+    </section>
+
+    <div id="testnote" class="notice" hidden>Test mode: answers are not sent. After you submit, the page shows what would have been sent.</div>
+    <div id="existing" class="notice" hidden></div>
+
+    <div id="thanks" class="thanks" hidden>
+      <h2>Thank you, your answers are saved.</h2>
+      <p>You can come back to this page on this device and change your answers.</p>
+      <pre id="testout" hidden style="margin:0;font:0.8rem/1.5 var(--font-mono);white-space:pre-wrap;word-break:break-word"></pre>
+      <div><button type="button" class="btn ghost" id="edit-again">Change my answers</button></div>
+    </div>
+
+    <form id="sus" novalidate>
+      <p class="how">For each statement, choose 1 (strongly disagree) to 5 (strongly agree). If a statement doesn't fit your experience, choose 3.</p>
+      <div id="items"></div>
+
+      <div class="comment">
+        <label for="comment">Any other comments about the dashboard?</label>
+        <p class="hint">Optional. What worked well, what was confusing, or what you would change.</p>
+        <textarea id="comment" name="comment" maxlength="4000"></textarea>
+      </div>
+
+      <div class="submitrow">
+        <button type="submit" class="btn" id="submit">Submit answers</button>
+        <span class="progress" id="progress" aria-live="polite">0 of 10 answered</span>
+      </div>
+      <div id="formmsg" class="notice warn" hidden></div>
+    </form>
+  </main>
+</div>
+<script src="config.js"></script>
+<script src="survey.js"></script>
+</body>
+</html>
