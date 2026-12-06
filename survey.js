@@ -1,12 +1,12 @@
 // The SUS survey page: builds the ten items, checks that all are answered, and sends the answers to the
-// Google Apps Script web app named in config.js. Each browser gets a random respondent id, kept in localStorage,
-// so a respondent who comes back and changes their answers updates their own row instead of adding one.
+// Google Apps Script web app named in config.js. Nothing is kept in the browser: each visit gets a new random
+// respondent id, so several people can answer one after another on the same computer, each in their own row.
+// (A retry within one visit reuses that visit's id, so it can't add a second row.)
 (function () {
   "use strict";
   var C = window.SURVEY_CONFIG || {};
   var params = new URLSearchParams(location.search);
   var TEST = params.has("test") || !C.scriptUrl;
-  var KEY = "dashboard-sus:" + (C.version || "v1") + (TEST ? ":test" : "");
 
   var ITEMS = [
     "I think that I would like to use this dashboard frequently.",
@@ -22,16 +22,13 @@
   ];
   var $ = function (id) { return document.getElementById(id); };
 
-  // ---------- saved state (this browser only) ----------
-  function load() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }
-  function store(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* kept in memory only */ } }
+  // ---------- respondent id: one per visit ----------
   function newId() {
     var a = new Uint8Array(8);
     (window.crypto || window.msCrypto).getRandomValues(a);
     return "r" + Array.prototype.map.call(a, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  var state = load() || {};
-  if (!state.rid) { state.rid = newId(); store(state); }
+  var rid = newId(), firstSent = null;
 
   // ---------- build items ----------
   var itemsEl = $("items");
@@ -67,13 +64,6 @@
       return c ? Number(c.value) : null;
     });
   }
-  function setAnswers(a, comment) {
-    (a || []).forEach(function (v, i) {
-      var el = $("q" + (i + 1) + "-" + v); if (el) el.checked = true;
-    });
-    $("comment").value = typeof comment === "string" ? comment : "";
-    updateProgress();
-  }
   function updateProgress() {
     var a = readAnswers();
     $("progress").textContent = a.filter(function (v) { return v !== null; }).length + " of 10 answered";
@@ -88,15 +78,6 @@
   }
   function plainText(a, comment) {
     return "Dashboard SUS answers (1-5): " + a.join(", ") + "\nComment: " + (comment || "(none)");
-  }
-
-  function showExisting(when) {
-    var d = when ? new Date(when) : null;
-    $("existing").textContent = "You already answered" +
-      (d && !isNaN(d) ? " on " + d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }) : "") +
-      ". Your answers are filled in below. Change any of them and submit again to update.";
-    $("existing").hidden = false;
-    $("submit").textContent = "Update answers";
   }
 
   function copyText(text, pre, btn) {
@@ -156,8 +137,8 @@
     var comment = $("comment").value.trim();
     var now = new Date().toISOString();
     var payload = {
-      rid: state.rid, answers: a, sus: susScore(a), comment: comment,
-      submitted_at: state.submittedAt || now, sent_at: now, test: TEST, version: C.version || "",
+      rid: rid, answers: a, sus: susScore(a), comment: comment,
+      submitted_at: firstSent || now, sent_at: now, test: TEST, version: C.version || "",
       lang: navigator.language || "", screen: window.innerWidth + "x" + window.innerHeight
     };
     var btn = $("submit"), label = btn.textContent;
@@ -165,12 +146,10 @@
 
     var sending = TEST ? Promise.resolve(true) : postWithRetry(payload);
     sending.then(function () {
-      state.submittedAt = payload.submitted_at; state.updatedAt = now; state.answers = a; state.comment = comment;
-      store(state);
-      btn.disabled = false; btn.textContent = "Update answers";
+      firstSent = payload.submitted_at;
       $("testout").hidden = !TEST;
       if (TEST) $("testout").textContent = "Test mode, not sent:\n" + JSON.stringify(payload, null, 2);
-      form.hidden = true; $("existing").hidden = true; $("thanks").hidden = false;
+      form.hidden = true; $("thanks").hidden = false;
       $("thanks").scrollIntoView({ behavior: "smooth", block: "start" });
     }, function () {
       btn.disabled = false; btn.textContent = label;
@@ -178,15 +157,6 @@
     });
   });
 
-  $("edit-again").addEventListener("click", function () {
-    $("thanks").hidden = true; form.hidden = false; showExisting(state.updatedAt);
-    form.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
   // ---------- start ----------
   $("testnote").hidden = !TEST;
-  if (state.answers && state.answers.length === 10) {
-    setAnswers(state.answers, state.comment);
-    showExisting(state.updatedAt);
-  }
 })();

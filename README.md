@@ -31,5 +31,6 @@ the comment is optional. Score: odd items (answer − 1), even items (5 − answ
 
 `python3 -m http.server 8000` in this folder, then open http://localhost:8000/?test=1
 
-`?test=1` (or an empty `scriptUrl`) sends nothing and shows, after Submit, what would have been sent. A respondent's
-answers are also kept in their browser, so coming back shows them filled in and a new Submit updates their row.
+`?test=1` (or an empty `scriptUrl`) sends nothing and shows, after Submit, what would have been sent. Nothing is kept in the
+browser: every visit starts with an empty form and every submission adds its own row, so several people can answer one
+after another on the same computer.

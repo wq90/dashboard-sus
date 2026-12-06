@@ -11,7 +11,6 @@
 
 After changing `Code.gs`: Deploy → Manage deployments → edit → Version: New version, so the URL stays the same.
 
-"responses" holds one row per respondent (`rid` is a random id kept in the respondent's browser). Someone who comes back
-on the same browser and submits again replaces their own row; on another browser they count as a new respondent.
+"responses" holds one row per submission (`rid` is a random id made for each visit to the page).
 `q1`–`q10` are the raw answers (1 = strongly disagree, 5 = strongly agree); `sus` is the 0–100 score, worked out again
 by the script. Rows with `test` TRUE are left out of "summary".
